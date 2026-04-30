@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sketch Elaboration Simulator</title>
+<style>
+  :root {
+    --ub-blue: #005BBB;
+    --ub-dark: #042C53;
+    --ub-light: #E6F1FB;
+    --ub-gold: #F7941D;
+    --canvas-border: #B5D4F4;
+    --text: #222222;
+    --white: #FFFFFF;
+    --red: #E53935;
+    --yellow: #F4C20D;
+    --green: #2E9F4D;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--text);
+    background: var(--ub-light);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--ub-blue);
+    color: var(--white);
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  header .brand {
+    font-size: 22px;
+    font-weight: bold;
+  }
+
+  header .sub {
+    font-size: 13px;
+    opacity: 0.9;
+  }
+
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  /* Landing */
+  .landing {
+    text-align: center;
+    padding: 40px 16px;
+  }
+
+  .landing h1 {
+    font-size: 32px;
+    color: var(--ub-dark);
+    margin: 0 0 12px;
+  }
+
+  .landing p.lead {
+    font-size: 16px;
+    margin: 0 auto 36px;
+    max-width: 640px;
+    color: #333;
+  }
+
+  .mode-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+  }
+
+  .mode-card {
+    background: var(--white);
+    border: 2px solid var(--canvas-border);
+    border-radius: 12px;
+    padding: 28px 24px;
+    width: 320px;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    font: inherit;
+    color: inherit;
+  }
+
+  .mode-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--ub-blue);
+    box-shadow: 0 6px 18px rgba(0, 91, 187, 0.18);
+  }
+
+  .mode-card .badge {
+    display: inline-block;
+    background: var(--ub-gold);
+    color: var(--white);
+    font-size: 12px;
+    font-weight: bold;
+    padding: 3px 10px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    letter-spacing: 0.4px;
+  }
+
+  .mode-card h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+    color: var(--ub-dark);
+  }
+
+  .mode-card p {
+    margin: 0;
+    font-size: 14px;
+    color: #444;
+    line-height: 1.4;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-block;
+    background: var(--ub-blue);
+    color: var(--white);
+    border: none;
+    border-radius: 6px;
+    padding: 10px 18px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-family: inherit;
+  }
+  .btn:hover { background: var(--ub-dark); }
+  .btn.secondary { background: #6c757d; }
+  .btn.secondary:hover { background: #495057; }
+  .btn.gold { background: var(--ub-gold); }
+  .btn.gold:hover { background: #d97e0c; }
+  .btn.outline {
+    background: transparent;
+    color: var(--ub-blue);
+    border: 2px solid var(--ub-blue);
+  }
+  .btn.outline:hover { background: var(--ub-blue); color: var(--white); }
+
+  /* Mode screens */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .screen-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--ub-dark);
+    margin: 0 0 16px;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .layout.two-col {
+    grid-template-columns: 1.4fr 1fr;
+  }
+
+  @media (max-width: 900px) {
+    .layout.two-col { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--white);
+    border: 1px solid var(--canvas-border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 10px;
+    background: var(--ub-light);
+    border-radius: 8px;
+  }
+
+  .tool-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+  }
+
+  .tool-btn {
+    background: var(--white);
+    border: 1px solid var(--canvas-border);
+    color: var(--ub-dark);
+    padding: 6px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  .tool-btn.active {
+    background: var(--ub-blue);
+    color: var(--white);
+    border-color: var(--ub-blue);
+  }
+
+  input[type="color"] {
+    width: 36px;
+    height: 32px;
+    border: 1px solid var(--canvas-border);
+    border-radius: 4px;
+    background: var(--white);
+    cursor: pointer;
+    padding: 2px;
+  }
+
+  input[type="range"] { width: 110px; }
+
+  .canvas-wrapper {
+    position: relative;
+    width: 100%;
+    background: var(--white);
+    border: 1px solid var(--canvas-border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 400px;
+    background: var(--white);
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  .desc-row {
+    margin-top: 14px;
+  }
+
+  .desc-row label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: var(--ub-dark);
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 10px;
+    border: 1px solid var(--canvas-border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 15px;
+    resize: vertical;
+  }
+
+  .actions {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* Rubric */
+  .rubric-panel h3 {
+    margin: 0 0 12px;
+    font-size: 18px;
+    color: var(--ub-dark);
+  }
+
+  .rubric-card {
+    border: 1px solid var(--canvas-border);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #fafcff;
+  }
+
+  .rubric-card .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+
+  .rubric-card .name {
+    font-weight: bold;
+    color: var(--ub-dark);
+    font-size: 15px;
+  }
+
+  .rubric-card .category {
+    font-size: 12px;
+    background: var(--ub-blue);
+    color: var(--white);
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  .rubric-card .levels {
+    font-size: 13px;
+    color: #444;
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+
+  .rubric-card .level-line {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 3px;
+  }
+
+  .rubric-card .level-tag {
+    flex-shrink: 0;
+    font-weight: bold;
+    width: 18px;
+    text-align: center;
+  }
+
+  .score-buttons {
+    display: flex;
+    gap: 6px;
+  }
+
+  .score-btn {
+    flex: 1;
+    padding: 8px;
+    border: 1.5px solid var(--canvas-border);
+    background: var(--white);
+    color: var(--ub-dark);
+    font-weight: bold;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 15px;
+    transition: all 0.15s;
+  }
+  .score-btn:hover { border-color: var(--ub-blue); }
+
+  .score-btn.selected[data-score="1"] {
+    background: var(--red); border-color: var(--red); color: var(--white);
+  }
+  .score-btn.selected[data-score="2"] {
+    background: var(--yellow); border-color: var(--yellow); color: var(--ub-dark);
+  }
+  .score-btn.selected[data-score="3"] {
+    background: var(--green); border-color: var(--green); color: var(--white);
+  }
+
+  .live-score {
+    background: var(--ub-dark);
+    color: var(--white);
+    padding: 14px;
+    border-radius: 8px;
+    margin-top: 12px;
+    text-align: center;
+  }
+
+  .live-score .total {
+    font-size: 26px;
+    font-weight: bold;
+  }
+
+  .live-score .rank {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 14px;
+    border-radius: 14px;
+    font-weight: bold;
+    font-size: 14px;
+    background: #777;
+    color: var(--white);
+  }
+  .live-score .rank.low { background: var(--red); }
+  .live-score .rank.medium { background: var(--yellow); color: var(--ub-dark); }
+  .live-score .rank.high { background: var(--green); }
+
+  /* Results */
+  .results-card {
+    max-width: 720px;
+    margin: 0 auto;
+    background: var(--white);
+    border: 1px solid var(--canvas-border);
+    border-radius: 12px;
+    padding: 28px;
+    text-align: center;
+  }
+
+  .results-card h2 {
+    margin: 0 0 14px;
+    color: var(--ub-dark);
+    font-size: 24px;
+  }
+
+  .results-card .thumb {
+    margin: 0 auto 16px;
+    max-width: 100%;
+    border: 1px solid var(--canvas-border);
+    border-radius: 6px;
+    background: var(--white);
+    display: block;
+  }
+
+  .results-card .desc-out {
+    background: var(--ub-light);
+    padding: 12px;
+    border-radius: 6px;
+    text-align: left;
+    margin: 14px 0;
+    font-size: 14px;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  table.score-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+
+  table.score-table th, table.score-table td {
+    border: 1px solid var(--canvas-border);
+    padding: 8px 10px;
+    text-align: left;
+  }
+
+  table.score-table th {
+    background: var(--ub-blue);
+    color: var(--white);
+  }
+
+  table.score-table td.score-cell {
+    text-align: center;
+    font-weight: bold;
+    width: 60px;
+  }
+
+  .score-cell[data-score="1"] { background: #ffe5e5; color: var(--red); }
+  .score-cell[data-score="2"] { background: #fff8d6; color: #8a6b00; }
+  .score-cell[data-score="3"] { background: #dff5e3; color: var(--green); }
+
+  .total-display {
+    font-size: 30px;
+    font-weight: bold;
+    color: var(--ub-dark);
+    margin: 18px 0 6px;
+  }
+
+  .rank-badge {
+    display: inline-block;
+    padding: 8px 22px;
+    border-radius: 22px;
+    font-weight: bold;
+    font-size: 16px;
+    color: var(--white);
+    margin-bottom: 14px;
+  }
+  .rank-badge.low { background: var(--red); }
+  .rank-badge.medium { background: var(--yellow); color: var(--ub-dark); }
+  .rank-badge.high { background: var(--green); }
+
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: #555;
+    padding: 18px;
+    margin-top: 30px;
+    border-top: 1px solid var(--canvas-border);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="brand">Sketch Elaboration Simulator</div>
+    <div class="sub">University at Buffalo &middot; Engineering Education Research</div>
+  </div>
+  <button class="btn outline" id="homeBtn" style="display:none;">Home</button>
+</header>
+
+<main>
+
+  <!-- Landing -->
+  <section id="landing" class="screen active">
+    <div class="landing">
+      <h1>Sketch Elaboration Simulator</h1>
+      <p class="lead">Draw a design sketch and see how it scores using a five-dimension elaboration rubric.</p>
+
+      <div class="mode-buttons">
+        <button class="mode-card" data-mode="1">
+          <span class="badge">Mode 1</span>
+          <h2>Draw Freely</h2>
+          <p>Sketch and describe your design without rubric guidance. Experience what it's like before knowing the scoring criteria.</p>
+        </button>
+        <button class="mode-card" data-mode="2">
+          <span class="badge">Mode 2</span>
+          <h2>Draw With Rubric</h2>
+          <p>Sketch alongside the five-dimension rubric and score your drawing in real time. See your cumulative score and elaboration rank.</p>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mode 1 -->
+  <section id="mode1" class="screen">
+    <h2 class="screen-title">Mode 1 &mdash; Draw Freely (No Rubric)</h2>
+
+    <div class="panel">
+      <div class="toolbar">
+        <div class="tool-group">
+          <button class="tool-btn active" data-tool="pen" data-target="1">Pen</button>
+          <button class="tool-btn" data-tool="eraser" data-target="1">Eraser</button>
+        </div>
+        <div class="tool-group">
+          <label for="color1">Color</label>
+          <input type="color" id="color1" value="#000000" />
+        </div>
+        <div class="tool-group">
+          <label for="size1">Thickness</label>
+          <input type="range" id="size1" min="1" max="20" value="3" />
+          <span id="sizeLabel1">3</span>px
+        </div>
+        <div class="tool-group" style="margin-left:auto;">
+          <button class="tool-btn" id="clear1">Clear Canvas</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper">
+        <canvas id="canvas1" width="800" height="400"></canvas>
+      </div>
+
+      <div class="desc-row">
+        <label for="desc1">Write a description of your sketch</label>
+        <textarea id="desc1" placeholder="Describe your design idea here..."></textarea>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="submit1">Submit</button>
+        <button class="btn secondary" id="back1">Back to Home</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mode 1 Results -->
+  <section id="mode1-results" class="screen">
+    <div class="results-card">
+      <h2>Your sketch has been recorded</h2>
+      <p>You drew without the rubric. Now try Mode 2 to see how it scores.</p>
+      <img id="thumb1" class="thumb" alt="Your sketch" />
+      <div class="desc-out" id="descOut1"></div>
+      <div class="actions" style="justify-content:center;">
+        <button class="btn gold" id="tryRubricBtn">Try with Rubric (Mode 2)</button>
+        <button class="btn" id="redraw1">Redraw</button>
+        <button class="btn secondary" id="home1">Start Over</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mode 2 -->
+  <section id="mode2" class="screen">
+    <h2 class="screen-title">Mode 2 &mdash; Draw With Rubric</h2>
+
+    <div class="layout two-col">
+      <!-- Left: canvas -->
+      <div class="panel">
+        <div class="toolbar">
+          <div class="tool-group">
+            <button class="tool-btn active" data-tool="pen" data-target="2">Pen</button>
+            <button class="tool-btn" data-tool="eraser" data-target="2">Eraser</button>
+          </div>
+          <div class="tool-group">
+            <label for="color2">Color</label>
+            <input type="color" id="color2" value="#000000" />
+          </div>
+          <div class="tool-group">
+            <label for="size2">Thickness</label>
+            <input type="range" id="size2" min="1" max="20" value="3" />
+            <span id="sizeLabel2">3</span>px
+          </div>
+          <div class="tool-group" style="margin-left:auto;">
+            <button class="tool-btn" id="clear2">Clear Canvas</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper">
+          <canvas id="canvas2" width="800" height="400"></canvas>
+        </div>
+
+        <div class="desc-row">
+          <label for="desc2">Write a description of your sketch</label>
+          <textarea id="desc2" placeholder="Describe your design idea here..."></textarea>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="submit2">Submit &amp; Score</button>
+          <button class="btn secondary" id="back2">Back to Home</button>
+        </div>
+      </div>
+
+      <!-- Right: rubric -->
+      <div class="panel rubric-panel">
+        <h3>Five-Dimension Elaboration Rubric</h3>
+        <p style="font-size:13px;margin:0 0 12px;color:#555;">
+          Scores are calculated <strong>automatically</strong> from your sketch and description when you click <em>Submit &amp; Score</em>.
+        </p>
+
+        <div id="rubricList"></div>
+
+        <div class="live-score">
+          <div style="font-size:14px;">Auto-Scoring Engine</div>
+          <div class="total" id="liveTotal" style="font-size:16px;font-weight:normal;line-height:1.4;">
+            Draw your sketch and write a description.<br/>Submit to view your scores.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mode 2 Results -->
+  <section id="mode2-results" class="screen">
+    <div class="results-card">
+      <h2>Your Elaboration Score</h2>
+      <img id="thumb2" class="thumb" alt="Your sketch" />
+      <div class="desc-out" id="descOut2"></div>
+
+      <table class="score-table">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>Category</th>
+            <th>Score</th>
+          </tr>
+        </thead>
+        <tbody id="scoreTableBody"></tbody>
+      </table>
+
+      <div class="total-display"><span id="finalTotal">0</span> out of 15</div>
+      <div class="rank-badge" id="finalRank">&mdash;</div>
+
+      <div class="actions" style="justify-content:center;">
+        <button class="btn gold" id="downloadBtn">Download Sketch as PNG</button>
+        <button class="btn" id="resetBtn">Start Over</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Built by Nischal Sunar &middot; Mentor: Corey Schimpf, Ph.D. &middot; University at Buffalo<br/>
+  Supported by NSF Award No. 2201215 (Mobile Design Studio &mdash; MODS)
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     Rubric data (Section 3 of spec)
+     ========================================================= */
+  const RUBRIC = [
+    {
+      id: 'holistic',
+      name: 'Holistic',
+      category: 'Description',
+      levels: [
+        'No approach, no outcome, unclear description',
+        'Lacks direction / directionless',
+        'Clear approach / outcome'
+      ]
+    },
+    {
+      id: 'component',
+      name: 'Component (Labelling)',
+      category: 'Description',
+      levels: [
+        'None of the components are clearly labeled (Unlabeled)',
+        'Components labeled but no descriptive detail (Labeled)',
+        'Elements labeled with descriptive detail (Descriptive detail)'
+      ]
+    },
+    {
+      id: 'concept',
+      name: 'Concept (Overall)',
+      category: 'Drawing',
+      levels: [
+        'Lacks clarity, ambiguous, messy or difficult to assess (Unclear drawing, lack clarity)',
+        'Basic layout, represents solution with some clarity (Basic solution layout, some clarity)',
+        'Strong clarity with overall solution approach holistically (Strong clarity, overall solution)'
+      ]
+    },
+    {
+      id: 'details',
+      name: 'Details',
+      category: 'Drawing',
+      levels: [
+        'Simple and unclear details, no shapes, messy lines (Weak visual accuracy, no/minimal visuals)',
+        'Clear idea with details, shapes that represent solution (Clear visual accuracy, use of shapes and lines)',
+        'Better visualization with structural shapes, lines, components, color use (Strong visual accuracy, definite color use)'
+      ]
+    },
+    {
+      id: 'interconnected',
+      name: 'Interconnected',
+      category: 'Connection',
+      levels: [
+        'Description does not correlate with drawing (No correlation)',
+        'Description and drawing align but do not complement each other (Partially aligned)',
+        'Correlation of both has overall solution and interconnected (Clear connection)'
+      ]
+    }
+  ];
+
+  /* =========================================================
+     App state (in-memory only, no localStorage)
+     ========================================================= */
+  const state = {
+    mode: null,
+    scores: {},        // { holistic: 1-3, ... }
+    description: '',
+    lastSketchData: null  // dataURL captured at submit
+  };
+
+  /* =========================================================
+     Screen routing
+     ========================================================= */
+  const screens = ['landing', 'mode1', 'mode1-results', 'mode2', 'mode2-results'];
+  function showScreen(id) {
+    screens.forEach(s => {
+      const el = document.getElementById(s);
+      if (el) el.classList.toggle('active', s === id);
+    });
+    document.getElementById('homeBtn').style.display = (id === 'landing') ? 'none' : 'inline-block';
+    window.scrollTo(0, 0);
+  }
+
+  /* =========================================================
+     DrawingCanvas — encapsulates drawing on one <canvas>
+     ========================================================= */
+  function DrawingCanvas(canvasId, opts) {
+    const canvas = document.getElementById(canvasId);
+    const ctx = canvas.getContext('2d');
+    const state = {
+      drawing: false,
+      tool: 'pen',
+      color: '#000000',
+      size: 3,
+      lastX: 0,
+      lastY: 0
+    };
+
+    function fillWhite() {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function resizeForDPR() {
+      // Match internal pixel size to displayed CSS size (preserve drawing).
+      const rect = canvas.getBoundingClientRect();
+      const targetW = Math.max(1, Math.floor(rect.width));
+      const targetH = Math.max(1, Math.floor(rect.height));
+      if (canvas.width === targetW && canvas.height === targetH) return;
+
+      // preserve current contents
+      const tmp = document.createElement('canvas');
+      tmp.width = canvas.width;
+      tmp.height = canvas.height;
+      tmp.getContext('2d').drawImage(canvas, 0, 0);
+
+      canvas.width = targetW;
+      canvas.height = targetH;
+      fillWhite();
+      ctx.drawImage(tmp, 0, 0, tmp.width, tmp.height, 0, 0, canvas.width, canvas.height);
+    }
+
+    function getPos(evt) {
+      const rect = canvas.getBoundingClientRect();
+      let clientX, clientY;
+      if (evt.touches && evt.touches.length) {
+        clientX = evt.touches[0].clientX;
+        clientY = evt.touches[0].clientY;
+      } else if (evt.changedTouches && evt.changedTouches.length) {
+        clientX = evt.changedTouches[0].clientX;
+        clientY = evt.changedTouches[0].clientY;
+      } else {
+        clientX = evt.clientX;
+        clientY = evt.clientY;
+      }
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        x: (clientX - rect.left) * scaleX,
+        y: (clientY - rect.top) * scaleY
+      };
+    }
+
+    function start(evt) {
+      evt.preventDefault();
+      state.drawing = true;
+      const p = getPos(evt);
+      state.lastX = p.x;
+      state.lastY = p.y;
+      // draw a starting dot so taps register
+      ctx.beginPath();
+      ctx.fillStyle = (state.tool === 'eraser') ? '#FFFFFF' : state.color;
+      ctx.arc(p.x, p.y, state.size / 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function move(evt) {
+      if (!state.drawing) return;
+      evt.preventDefault();
+      const p = getPos(evt);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = state.size;
+      ctx.strokeStyle = (state.tool === 'eraser') ? '#FFFFFF' : state.color;
+      ctx.beginPath();
+      ctx.moveTo(state.lastX, state.lastY);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      state.lastX = p.x;
+      state.lastY = p.y;
+    }
+
+    function end(evt) {
+      if (!state.drawing) return;
+      if (evt && evt.preventDefault) evt.preventDefault();
+      state.drawing = false;
+    }
+
+    // Mouse
+    canvas.addEventListener('mousedown', start);
+    canvas.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', end);
+    canvas.addEventListener('mouseleave', end);
+
+    // Touch
+    canvas.addEventListener('touchstart', start, { passive: false });
+    canvas.addEventListener('touchmove', move, { passive: false });
+    canvas.addEventListener('touchend', end, { passive: false });
+    canvas.addEventListener('touchcancel', end, { passive: false });
+
+    // Resize handling
+    window.addEventListener('resize', resizeForDPR);
+
+    // Public init
+    fillWhite();
+    // After layout settles, match internal size to CSS size
+    setTimeout(resizeForDPR, 50);
+
+    return {
+      canvas: canvas,
+      setTool: function (t) { state.tool = t; },
+      setColor: function (c) { state.color = c; },
+      setSize: function (s) { state.size = s; },
+      clear: function () { fillWhite(); },
+      toDataURL: function () { return canvas.toDataURL('image/png'); },
+      resize: resizeForDPR
+    };
+  }
+
+  /* =========================================================
+     Toolbar wiring helper
+     ========================================================= */
+  function wireToolbar(target, drawer) {
+    document.querySelectorAll('.tool-btn[data-target="' + target + '"]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tool-btn[data-target="' + target + '"]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        drawer.setTool(btn.dataset.tool);
+      });
+    });
+    const colorEl = document.getElementById('color' + target);
+    const sizeEl = document.getElementById('size' + target);
+    const sizeLabel = document.getElementById('sizeLabel' + target);
+    colorEl.addEventListener('input', e => drawer.setColor(e.target.value));
+    sizeEl.addEventListener('input', e => {
+      drawer.setSize(parseInt(e.target.value, 10));
+      sizeLabel.textContent = e.target.value;
+    });
+    document.getElementById('clear' + target).addEventListener('click', () => drawer.clear());
+  }
+
+  /* =========================================================
+     Build rubric UI (Mode 2)
+     ========================================================= */
+  function rankFor(total) {
+    if (total < 5) return { label: 'Not yet scored', cls: '' };
+    if (total <= 7) return { label: 'Low (5-7)', cls: 'low' };
+    if (total <= 10) return { label: 'Medium (8-10)', cls: 'medium' };
+    return { label: 'High (11-15)', cls: 'high' };
+  }
+
+  function renderRubric() {
+    const container = document.getElementById('rubricList');
+    container.innerHTML = '';
+    RUBRIC.forEach(d => {
+      const card = document.createElement('div');
+      card.className = 'rubric-card';
+
+      const head = document.createElement('div');
+      head.className = 'head';
+      const name = document.createElement('span');
+      name.className = 'name';
+      name.textContent = d.name;
+      const cat = document.createElement('span');
+      cat.className = 'category';
+      cat.textContent = d.category;
+      head.appendChild(name);
+      head.appendChild(cat);
+      card.appendChild(head);
+
+      const levels = document.createElement('div');
+      levels.className = 'levels';
+      d.levels.forEach((txt, i) => {
+        const line = document.createElement('div');
+        line.className = 'level-line';
+        const tag = document.createElement('span');
+        tag.className = 'level-tag';
+        tag.textContent = (i + 1) + ':';
+        const desc = document.createElement('span');
+        desc.textContent = txt;
+        line.appendChild(tag);
+        line.appendChild(desc);
+        levels.appendChild(line);
+      });
+      card.appendChild(levels);
+
+      container.appendChild(card);
+    });
+  }
+
+  /* =========================================================
+     AUTO-SCORING ENGINE
+     - Analyzes canvas pixels (coverage, color variety, spread)
+     - Analyzes description text (length, content words, descriptive
+       adjectives, purpose/outcome cues)
+     - Maps signals to 1-3 scores per rubric dimension
+     ========================================================= */
+
+  function analyzeCanvas(canvas) {
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const data = ctx.getImageData(0, 0, w, h).data;
+
+    let nonWhite = 0;
+    let minX = w, minY = h, maxX = 0, maxY = 0;
+    const bucketCounts = {};
+
+    // Sample stride for speed (every pixel for accuracy on small canvases).
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        // Skip near-white background pixels.
+        if (r > 240 && g > 240 && b > 240) continue;
+        nonWhite++;
+        if (x < minX) minX = x;
+        if (y < minY) minY = y;
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
+        // 4-level RGB quantization (64 buckets total).
+        const key = (r >> 6) * 16 + (g >> 6) * 4 + (b >> 6);
+        bucketCounts[key] = (bucketCounts[key] || 0) + 1;
+      }
+    }
+
+    // Significant color buckets: must hold >=2% of non-white pixels
+    // (filters out anti-aliasing fringe colors).
+    const threshold = Math.max(5, nonWhite * 0.02);
+    let significantColors = 0;
+    let hasNonGrayscale = false;
+    Object.keys(bucketCounts).forEach(k => {
+      const count = bucketCounts[k];
+      if (count < threshold) return;
+      significantColors++;
+      const id = parseInt(k, 10);
+      const rb = (id >> 4) & 3, gb = (id >> 2) & 3, bb = id & 3;
+      // Non-grayscale = channels diverge.
+      if (Math.max(rb, gb, bb) - Math.min(rb, gb, bb) >= 2) hasNonGrayscale = true;
+    });
+
+    const total = w * h;
+    const coverage = nonWhite / total;
+    const bboxW = nonWhite ? (maxX - minX + 1) / w : 0;
+    const bboxH = nonWhite ? (maxY - minY + 1) / h : 0;
+
+    return {
+      coverage: coverage,
+      bboxArea: bboxW * bboxH,
+      colorCount: significantColors,
+      hasColor: hasNonGrayscale
+    };
+  }
+
+  function analyzeText(text) {
+    const t = (text || '').trim();
+    if (!t) {
+      return { wordCount: 0, contentWords: 0, outcomeHits: 0, adjHits: 0 };
+    }
+    const lower = t.toLowerCase();
+    const words = lower.split(/\s+/).filter(Boolean);
+
+    // Purpose / outcome / approach cues.
+    const outcomeWords = [
+      'purpose', 'goal', 'design', 'solution', 'because', 'so that',
+      'in order', 'helps', 'allows', 'enables', 'makes', 'creates',
+      'provides', 'aim', 'intended', 'used to', 'works by', 'will',
+      'should', 'function', 'idea', 'concept', 'approach', 'how it',
+      'this is', 'this design'
+    ];
+    let outcomeHits = 0;
+    outcomeWords.forEach(w => { if (lower.indexOf(w) !== -1) outcomeHits++; });
+
+    // Descriptive adjectives (color / size / material / shape).
+    const adjectives = [
+      'red', 'blue', 'green', 'yellow', 'black', 'white', 'orange',
+      'purple', 'pink', 'brown', 'gray', 'grey', 'large', 'small',
+      'big', 'little', 'tall', 'short', 'round', 'square', 'flat',
+      'smooth', 'rough', 'metal', 'metallic', 'wooden', 'plastic',
+      'glass', 'soft', 'hard', 'heavy', 'light', 'wide', 'narrow',
+      'thick', 'thin', 'curved', 'straight', 'sharp', 'long', 'tiny',
+      'huge', 'shiny', 'dark', 'bright', 'rectangular', 'circular',
+      'triangular', 'rubber', 'steel', 'electric', 'solar'
+    ];
+    let adjHits = 0;
+    adjectives.forEach(a => {
+      if (new RegExp('\\b' + a + '\\b').test(lower)) adjHits++;
+    });
+
+    // Distinct content words (rough proxy for components).
+    const stop = new Set([
+      'the','a','an','is','are','was','were','it','of','in','on','at',
+      'to','for','and','or','but','my','your','our','this','that','with',
+      'as','by','be','i','we','you','they','them','from','have','has',
+      'had','will','can','its','his','her','their','these','those','so',
+      'if','then','than','also','very','just','here','there','about'
+    ]);
+    const content = new Set();
+    words.forEach(w => {
+      const c = w.replace(/[^a-z0-9]/g, '');
+      if (c.length >= 3 && !stop.has(c)) content.add(c);
+    });
+
+    return {
+      wordCount: words.length,
+      contentWords: content.size,
+      outcomeHits: outcomeHits,
+      adjHits: adjHits
+    };
+  }
+
+  function autoScore(canvas, descText) {
+    const c = analyzeCanvas(canvas);
+    const t = analyzeText(descText);
+    const reasons = {};
+    const scores = {};
+
+    const covPct = (c.coverage * 100).toFixed(1) + '%';
+
+    // 1. HOLISTIC — clarity of approach/outcome from description.
+    if (t.wordCount >= 18 && t.outcomeHits >= 2) {
+      scores.holistic = 3;
+      reasons.holistic = t.wordCount + ' words with ' + t.outcomeHits + ' purpose/outcome cue(s) — clear approach and outcome.';
+    } else if (t.wordCount >= 6 || t.outcomeHits >= 1) {
+      scores.holistic = 2;
+      reasons.holistic = t.wordCount + ' words' + (t.outcomeHits ? ', ' + t.outcomeHits + ' purpose cue(s)' : '') + ' — direction present but limited.';
+    } else {
+      scores.holistic = 1;
+      reasons.holistic = (t.wordCount ? 'Only ' + t.wordCount + ' word(s)' : 'No description') + ' — unclear approach or outcome.';
+    }
+
+    // 2. COMPONENT (Labelling) — distinct components + descriptive detail.
+    if (t.contentWords >= 3 && t.adjHits >= 1) {
+      scores.component = 3;
+      reasons.component = t.contentWords + ' distinct components with ' + t.adjHits + ' descriptive detail(s).';
+    } else if (t.contentWords >= 2) {
+      scores.component = 2;
+      reasons.component = t.contentWords + ' component(s) labeled but no descriptive detail.';
+    } else {
+      scores.component = 1;
+      reasons.component = 'Few or no labeled components (' + t.contentWords + ' detected).';
+    }
+
+    // 3. CONCEPT (Overall) — drawing clarity proxy: coverage + spread.
+    if (c.coverage >= 0.04 && c.bboxArea >= 0.20) {
+      scores.concept = 3;
+      reasons.concept = 'Strong coverage (' + covPct + ') spread across the canvas — overall solution visible.';
+    } else if (c.coverage >= 0.012) {
+      scores.concept = 2;
+      reasons.concept = 'Some structure visible (coverage ' + covPct + ') — basic layout.';
+    } else {
+      scores.concept = 1;
+      reasons.concept = 'Very little drawn (coverage ' + covPct + ') — unclear / minimal.';
+    }
+
+    // 4. DETAILS — color variety + visual richness.
+    if (c.colorCount >= 3 && c.hasColor && c.coverage >= 0.02) {
+      scores.details = 3;
+      reasons.details = c.colorCount + ' colors used with definite color application.';
+    } else if (c.colorCount >= 2 || c.coverage >= 0.03) {
+      scores.details = 2;
+      reasons.details = 'Some shapes / lines (' + c.colorCount + ' color(s), ' + covPct + ' coverage).';
+    } else {
+      scores.details = 1;
+      reasons.details = 'Minimal visuals (' + c.colorCount + ' color, ' + covPct + ' coverage).';
+    }
+
+    // 5. INTERCONNECTED — both modalities present and substantive.
+    const hasDraw = c.coverage >= 0.005;
+    const hasDesc = t.wordCount >= 3;
+    if (hasDraw && hasDesc && t.wordCount >= 12 && c.coverage >= 0.025) {
+      scores.interconnected = 3;
+      reasons.interconnected = 'Description and drawing are both substantial — clear connection.';
+    } else if (hasDraw && hasDesc) {
+      scores.interconnected = 2;
+      reasons.interconnected = 'Description and drawing both present, but one is limited — partially aligned.';
+    } else {
+      scores.interconnected = 1;
+      var msg = [];
+      if (!hasDraw) msg.push('drawing missing or minimal');
+      if (!hasDesc) msg.push('description missing or minimal');
+      reasons.interconnected = (msg.join(' and ') || 'no clear correlation') + '.';
+      reasons.interconnected = reasons.interconnected.charAt(0).toUpperCase() + reasons.interconnected.slice(1);
+    }
+
+    return { scores: scores, reasons: reasons };
+  }
+
+  /* =========================================================
+     Reset helpers
+     ========================================================= */
+  function resetMode1() {
+    drawer1.clear();
+    document.getElementById('desc1').value = '';
+  }
+  function resetMode2() {
+    drawer2.clear();
+    document.getElementById('desc2').value = '';
+    state.scores = {};
+    state.reasons = {};
+  }
+
+  /* =========================================================
+     Submit handlers
+     ========================================================= */
+  function submitMode1() {
+    state.lastSketchData = drawer1.toDataURL();
+    state.description = document.getElementById('desc1').value || '(no description provided)';
+    document.getElementById('thumb1').src = state.lastSketchData;
+    document.getElementById('descOut1').textContent = 'Description: ' + state.description;
+    showScreen('mode1-results');
+  }
+
+  function submitMode2() {
+    const descVal = document.getElementById('desc2').value;
+    const result = autoScore(drawer2.canvas, descVal);
+    state.scores = result.scores;
+    state.reasons = result.reasons;
+
+    state.lastSketchData = drawer2.toDataURL();
+    state.description = descVal || '(no description provided)';
+
+    document.getElementById('thumb2').src = state.lastSketchData;
+    document.getElementById('descOut2').textContent = 'Description: ' + state.description;
+
+    const tbody = document.getElementById('scoreTableBody');
+    tbody.innerHTML = '';
+    let total = 0;
+    RUBRIC.forEach(d => {
+      const s = state.scores[d.id];
+      total += s;
+      const why = state.reasons[d.id] || '';
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td><div style="font-weight:bold;">' + d.name + '</div>' +
+        '<div style="font-size:12px;color:#555;font-style:italic;margin-top:2px;">' + why + '</div></td>' +
+        '<td>' + d.category + '</td>' +
+        '<td class="score-cell" data-score="' + s + '">' + s + '</td>';
+      tbody.appendChild(tr);
+    });
+    document.getElementById('finalTotal').textContent = total;
+    const r = rankFor(total);
+    const badge = document.getElementById('finalRank');
+    badge.textContent = r.label;
+    badge.className = 'rank-badge ' + r.cls;
+
+    showScreen('mode2-results');
+  }
+
+  /* =========================================================
+     Download PNG
+     ========================================================= */
+  function downloadPNG() {
+    if (!state.lastSketchData) return;
+    const a = document.createElement('a');
+    a.href = state.lastSketchData;
+    a.download = 'sketch-elaboration.png';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  /* =========================================================
+     Wire everything up
+     ========================================================= */
+  let drawer1, drawer2;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    drawer1 = DrawingCanvas('canvas1');
+    drawer2 = DrawingCanvas('canvas2');
+    wireToolbar('1', drawer1);
+    wireToolbar('2', drawer2);
+    renderRubric();
+
+    // Mode entry from landing
+    document.querySelectorAll('.mode-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const m = card.dataset.mode;
+        state.mode = m;
+        if (m === '1') {
+          showScreen('mode1');
+          setTimeout(() => drawer1.resize(), 60);
+        } else {
+          showScreen('mode2');
+          setTimeout(() => drawer2.resize(), 60);
+        }
+      });
+    });
+
+    // Home / back
+    document.getElementById('homeBtn').addEventListener('click', () => showScreen('landing'));
+    document.getElementById('back1').addEventListener('click', () => showScreen('landing'));
+    document.getElementById('back2').addEventListener('click', () => showScreen('landing'));
+
+    // Mode 1 actions
+    document.getElementById('submit1').addEventListener('click', submitMode1);
+    document.getElementById('redraw1').addEventListener('click', () => {
+      resetMode1();
+      showScreen('mode1');
+      setTimeout(() => drawer1.resize(), 60);
+    });
+    document.getElementById('home1').addEventListener('click', () => {
+      resetMode1();
+      showScreen('landing');
+    });
+
+    // Carry sketch from Mode 1 -> Mode 2
+    document.getElementById('tryRubricBtn').addEventListener('click', () => {
+      // Copy sketch and description into Mode 2
+      const img = new Image();
+      img.onload = function () {
+        drawer2.clear();
+        const c = drawer2.canvas;
+        const cx = c.getContext('2d');
+        cx.drawImage(img, 0, 0, c.width, c.height);
+      };
+      img.src = state.lastSketchData;
+      document.getElementById('desc2').value = (state.description === '(no description provided)') ? '' : state.description;
+      // Reset any old scores
+      state.scores = {};
+      state.reasons = {};
+      showScreen('mode2');
+      setTimeout(() => drawer2.resize(), 60);
+    });
+
+    // Mode 2 actions
+    document.getElementById('submit2').addEventListener('click', submitMode2);
+    document.getElementById('downloadBtn').addEventListener('click', downloadPNG);
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      resetMode2();
+      showScreen('landing');
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
